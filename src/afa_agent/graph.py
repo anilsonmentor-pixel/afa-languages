@@ -29,13 +29,16 @@ def build_graph():
     return workflow.compile()
 
 
-def answer(question: str) -> str:
-    """Generate an answer for one user request."""
+def answer_messages(messages: list[dict[str, str]]) -> str:
+    """Generate a response using the supplied conversation messages."""
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError(
             "OPENAI_API_KEY is missing. Add it to your environment or .env file."
         )
-    result = build_graph().invoke(
-        {"messages": [{"role": "user", "content": question}]}
-    )
+    result = build_graph().invoke({"messages": messages})
     return str(result["messages"][-1].content)
+
+
+def answer(question: str) -> str:
+    """Generate an answer for one user request."""
+    return answer_messages([{"role": "user", "content": question}])

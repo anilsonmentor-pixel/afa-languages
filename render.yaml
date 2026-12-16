@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: afa-languages-agent
+    runtime: python
+    buildCommand: pip install .
+    startCommand: uvicorn afa_agent.web:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
