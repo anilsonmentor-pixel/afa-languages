@@ -1,0 +1,45 @@
+name: Organizar ZIP AFA
+on:
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: Caminho do ZIP no repositório
+        required: true
+        default: arquivo.zip
+permissions:
+  contents: read
+jobs:
+  organizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair sem modificar conteúdo
+        env:
+          ZIP_PATH: ${{ inputs.zip_path }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, zipfile, shutil
+          root = pathlib.Path.cwd().resolve()
+          src = (root / os.environ["ZIP_PATH"]).resolve()
+          if not src.is_relative_to(root) or not src.is_file():
+              raise SystemExit("ZIP não encontrado no repositório")
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "afa-organizado"
+          out.mkdir()
+          with zipfile.ZipFile(src) as z:
+              for item in z.infolist():
+                  target = (out / item.filename).resolve()
+                  if not target.is_relative_to(out.resolve()):
+                      raise SystemExit("Caminho inválido no ZIP")
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as a, target.open("wb") as b:
+                          shutil.copyfileobj(a, b)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afa-organizado
+          path: ${{ runner.temp }}/afa-organizado/
+          include-hidden-files: true
+          if-no-files-found: error
