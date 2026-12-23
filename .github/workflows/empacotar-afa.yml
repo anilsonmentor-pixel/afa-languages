@@ -1,0 +1,19 @@
+name: Empacotar AFA
+on:
+  push:
+    branches: [fix/afa-site-structure]
+    paths: ['.github/workflows/empacotar-afa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar ZIP sem alterar os ficheiros
+        run: zip -r "$RUNNER_TEMP/afa-languages.zip" site-afa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afa-languages-zip
+          path: ${{ runner.temp }}/afa-languages.zip
