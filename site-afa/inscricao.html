@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ficha de inscrição para cursos e treinamentos da AFA Languages.">
+<meta name="theme-color" content="#04146b">
+<title>Inscrição — AFA Languages</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/portal.css">
+<link rel="stylesheet" href="assets/business.css">
+<link rel="stylesheet" href="assets/brand.css">
+<script src="assets/boot.js"></script>
+</head>
+<body>
+<div class="topbar"><div class="container"><span><b>AFA LANGUAGES</b> · Prestação de Serviços</span><span>Luanda · Angola</span></div></div>
+<nav class="nav"><div class="container nav-inner">
+<a class="brand" href="index.html" aria-label="AFA Languages — Prestação de Serviços"><img src="assets/logo-horizontal.png" alt="AFA Languages — Prestação de Serviços"></a>
+<button class="mobile" aria-label="Abrir menu" aria-expanded="false">☰</button>
+<div class="menu">
+<a href="index.html">Início</a><a href="cursos.html">Idiomas</a><div class="menu-drop"><button class="menu-drop-btn" type="button" aria-expanded="false" aria-haspopup="true">Serviços</button><div class="menu-drop-list"><a href="business.html">Visão geral<small>Prestação de serviços AFA</small></a><a href="afa-services.html">AFA Services<small>Serviços profissionais</small></a><a href="wal.html">WAL<small>Workshops and Lectures</small></a><a href="formplus.html">FORM+<small>Cursos personalizados</small></a><a href="acompanhar.html">Acompanhar pedido</a><a href="areas.html">Todas as áreas</a><a href="atendimento.html">Atendimento</a></div></div><a href="club.html">English Club</a><a href="servicos.html">Modalidades</a><a href="sobre.html">Sobre nós</a><a href="contacto.html">Contacto</a>
+<a class="nav-login" href="login.html">Área do aluno</a><a class="nav-cta" href="inscricao.html">Inscrever-me →</a>
+</div></div></nav>
+<main>
+<section class="page-hero"><div class="container"><div class="kicker" style="color:#7fe9ff">Inscrição</div><h1>Começa o teu percurso na Academia.</h1><p>Escolhe a formação e a modalidade. No final, os teus dados serão preparados para envio direto ao WhatsApp da Academia.</p></div></section>
+<section class="section"><div class="container"><div class="journey reveal"><div class="journey-item active"><span>1</span><b>Escolher</b></div><div class="journey-line"></div><div class="journey-item"><span>2</span><b>Pagar</b></div><div class="journey-line"></div><div class="journey-item"><span>3</span><b>Enviar comprovativo</b></div><div class="journey-line"></div><div class="journey-item"><span>4</span><b>Confirmar</b></div></div></div><div class="container enrollment-grid">
+<div class="contact-card reveal"><div class="kicker">1 · Os teus dados</div><h2 style="font-size:34px">Ficha de inscrição</h2>
+<form id="enrollForm" class="form" style="margin-top:22px">
+<input id="nome" required placeholder="Nome completo">
+<input id="telefone" required type="tel" placeholder="Telefone / WhatsApp">
+<input id="email" type="email" placeholder="E-mail (opcional)">
+<select id="curso" required><option value="">Escolhe a formação</option><option>Inglês Online</option><option>Francês</option><option>Espanhol</option><option>Português para Estrangeiros</option><option>Treinamento Intensivo — Tráfego Pago + Técnicas de Venda + IA</option></select>
+<select id="modalidade" required><option value="">Escolhe a modalidade</option><option value="Presencial">Presencial — 10.000 Kz + 5.000 Kz de inscrição</option><option value="Online">Online — 35.000 Kz · 50% para iniciar</option><option value="Domiciliar Standard">Domiciliar Coletivo Standard — 55.000 Kz</option><option value="Domiciliar Premium">Domiciliar Coletivo Premium — 80.000 Kz</option><option value="Em vídeo">Em vídeo — consultar</option></select>
+<div class="form-hint">Francês, Espanhol e Português para estrangeiros usam exatamente estes mesmos preços do Inglês, conforme a modalidade escolhida. O Treinamento Intensivo custa 15.000 Kz em todas as formas.</div>
+<select id="nivel" required><option value="">Escolhe o nível</option><option>Beginner / A1</option><option>Elementary</option><option>Intermediate</option><option>Advanced</option><option>Não sei — preciso de orientação</option></select>
+<select id="horario"><option value="">Horário pretendido</option><option>08h–09h</option><option>09h–10h</option><option>17h–18h</option><option>18h–19h</option><option>A consultar</option></select>
+<textarea id="observacao" placeholder="Objetivo ou observação (opcional)"></textarea>
+<label class="check-agree"><input id="consent" type="checkbox" required><span>Confirmo que os dados acima estão corretos e autorizo o envio desta ficha pelo WhatsApp para tratar da inscrição.</span></label>
+<button class="btn btn-primary" type="submit">Enviar ficha pelo WhatsApp →</button>
+</form></div>
+<aside class="enrollment-side reveal">
+<div class="payment-card" id="pagamento"><div class="kicker">2 · Pagamento</div><h3>Faz o pagamento com segurança</h3><p>Primeiro confirma a formação, a modalidade e a disponibilidade. Depois usa um dos meios abaixo.</p><div class="bank-row"><span>IBAN</span><b>004000006806926810142</b></div><div class="bank-row"><span>Nome</span><b>FIDEL IVANDRO JOAQUIM MATEUS</b></div><div class="bank-row"><span>Banco</span><b>BAI</b></div><div class="bank-note">Express: pede os dados/numero atualizado pelo WhatsApp antes de pagar. Não envies dinheiro para um número não confirmado pela Academia.</div><button type="button" class="copy-iban" data-copy="004000006806926810142">Copiar IBAN</button><a class="btn btn-primary" href="https://wa.me/244972408872?text=Ol%C3%A1%20Anilson%20Fluent%20Academy%2C%20j%C3%A1%20tenho%20a%20minha%20modalidade%20escolhida%20e%20quero%20confirmar%20os%20dados%20de%20pagamento.">Confirmar pagamento no WhatsApp →</a></div>
+<div class="payment-card"><div class="kicker">3 · Comprovativo</div><h3>Já fizeste o pagamento?</h3><p>O site não envia ficheiros diretamente pelo WhatsApp. Seleciona o comprovativo abaixo para o identificar e depois anexa o ficheiro na conversa.</p><input id="proofFile" type="file" accept="image/*,.pdf" class="file-input"><div id="proofName" class="file-name">Nenhum comprovativo selecionado.</div><button id="proofBtn" type="button" class="btn btn-primary" style="width:100%">Enviar comprovativo →</button><div class="bank-note">Ao abrir o WhatsApp, anexa manualmente o PDF ou imagem selecionado. Isto mantém o site simples e não exige servidor.</div></div><div class="payment-card"><div class="kicker">4 · Confirmação</div><h3>Depois do envio</h3><ul class="plain-list"><li>✓ A Academia verifica o comprovativo.</li><li>✓ Confirma o pagamento e a vaga.</li><li>✓ Recebes o horário e as próximas instruções.</li></ul></div>
+</aside>
+</div></section>
+</main>
+<footer class="footer"><div class="container">
+<div class="footer-grid">
+<div><div class="footer-brand"><img src="assets/logo-circle.png" alt=""><span><b>AFA</b> Languages<small>Prestação de Serviços</small></span></div>
+<p class="footer-about">Idiomas, formação e serviços profissionais num só lugar: comunicação que se transforma em competências e oportunidades reais.</p></div>
+<div><h4>Navegar</h4><a href="sobre.html">Sobre nós</a><a href="cursos.html">Idiomas</a><a href="servicos.html">Modalidades &amp; horários</a><a href="club.html">English Club</a><a href="areas.html">Todas as áreas</a><a href="inscricao.html">Inscrição</a></div>
+<div data-cms-footer-courses><h4>Formações</h4><a href="curso-ingles.html">Inglês</a><a href="curso-frances.html">Francês</a><a href="curso-espanhol.html">Espanhol</a><a href="curso-portugues.html">Português para estrangeiros</a><a href="treinamento-intensivo.html">Treinamento Intensivo</a></div>
+<div><h4>Contacto</h4><a href="https://wa.me/244972408872">WhatsApp: +244 972 408 872</a><a href="tel:+244930943387">Telefone: +244 930 943 387</a><a href="contacto.html">Golf 2, Rua H de Baixo, Travessa do Bom Deus</a></div>
+</div>
+<div class="copy"><span>© 2026 AFA Languages. Todos os direitos reservados.</span><span>Prestação de Serviços · Luanda, Angola</span></div>
+</div></footer>
+<a class="wa-float" href="https://wa.me/244972408872" target="_blank" rel="noopener" aria-label="Falar com a AFA Languages no WhatsApp">WA</a>
+<script src="assets/app.js"></script>
+<script src="assets/biz-nav.js"></script>
+<script type="module" src="assets/cms.js"></script>
+<script type="module" src="assets/connect.js"></script>
+<script type="module" src="assets/track.js"></script>
+<script type="module" src="assets/cms-theme.js"></script>
+</body></html>

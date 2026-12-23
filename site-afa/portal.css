@@ -1,0 +1,131 @@
+/* ===== Ligação à plataforma: botão "Área do aluno", página de login, avisos dos formulários ===== */
+.nav-login{display:inline-flex;align-items:center;gap:8px;border:1px solid #d6e2f3;padding:10px 15px !important;border-radius:13px;color:#04146b;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+.nav-login:before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.14)}
+.nav-login:after{display:none}
+.nav-login:hover{border-color:#0a4dff;box-shadow:0 8px 22px rgba(10,77,255,.14);transform:translateY(-1px)}
+.nav-login[aria-current="page"]{border-color:#0a4dff;color:#0a4dff}
+@media(max-width:900px){.menu.open .nav-login{justify-content:center;margin-top:6px}}
+
+.hp-field{position:absolute !important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.lead-note{font-size:12px;border-radius:12px;padding:10px 12px;margin:0;animation:pf-in .35s ease both}
+.lead-note[data-kind="ok"]{background:#e9f9ef;color:#126b37;border:1px solid #c6eed5}
+.lead-note[data-kind="warn"]{background:#fff6e8;color:#8a4b00;border:1px solid #f6dfb8}
+
+/* ----- Página de login ----- */
+.portal{position:relative;overflow:hidden;padding:72px 0 90px;min-height:calc(100vh - 160px);background:linear-gradient(135deg,#020a3d 0%,#0a2a9c 55%,#0f3fa0 100%);color:#fff;isolation:isolate}
+.portal:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 70%)}
+.portal-orbs span{position:absolute;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.55;animation:pf-float 16s ease-in-out infinite}
+.portal-orbs span:nth-child(1){width:420px;height:420px;left:-140px;top:-120px;background:#18b4ff}
+.portal-orbs span:nth-child(2){width:360px;height:360px;right:-120px;bottom:-140px;background:#4a00ff;opacity:.35;animation-delay:-6s}
+.portal-orbs span:nth-child(3){width:260px;height:260px;right:30%;top:10%;background:#0a4dff;opacity:.6;animation-delay:-10s}
+@keyframes pf-float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(50px,30px) scale(1.08)}66%{transform:translate(-30px,50px) scale(.94)}}
+.portal-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+.eyebrow-dark{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#bfe9ff}
+.portal-copy h1{font-size:clamp(40px,5.2vw,66px);margin:20px 0 18px}
+.gradient-light{background:linear-gradient(100deg,#7fe9ff 0%,#9cc0ff 45%,#ff6b6b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.portal-copy>p{color:#c5d4ea;font-size:17px;max-width:560px}
+.portal-perks{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px}
+.portal-perks li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px);transition:transform .25s,background .25s,border-color .25s;animation:pf-in .6s cubic-bezier(.2,.7,.2,1) both}
+.portal-perks li:nth-child(2){animation-delay:.08s}.portal-perks li:nth-child(3){animation-delay:.16s}.portal-perks li:nth-child(4){animation-delay:.24s}
+.portal-perks li:hover{transform:translateY(-3px);background:rgba(255,255,255,.1);border-color:rgba(141,180,255,.4)}
+.portal-perks b{display:block;font-family:Plus Jakarta Sans,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px}
+.portal-perks span{display:block;font-size:12px;color:#aebfdc;margin-top:3px;line-height:1.45}
+
+.portal [hidden]{display:none !important}
+.portal-card{position:relative;border:1.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#7fe9ff,#0a4dff 40%,#4a00ff) border-box;color:#06134f;border-radius:28px;padding:30px;box-shadow:0 40px 90px rgba(2,8,23,.45);animation:pf-in .7s cubic-bezier(.2,.7,.2,1) both}
+.portal-card.success{box-shadow:0 0 0 4px rgba(34,197,94,.35),0 40px 90px rgba(2,8,23,.45)}
+.portal-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#eef3fa;border-radius:14px;padding:4px;margin-bottom:22px}
+.portal-tabs button{position:relative;z-index:1;border:0;background:transparent;font:800 13px Plus Jakarta Sans,system-ui,sans-serif;color:#5a6a84;padding:11px;border-radius:11px;cursor:pointer;transition:color .2s}
+.portal-tabs button[aria-selected="true"]{color:#04146b}
+.portal-tab-ink{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:11px;box-shadow:0 4px 14px rgba(4,20,107,.1);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.portal-card[data-mode="signup"] .portal-tab-ink{transform:translateX(100%)}
+.portal-card[data-mode="reset"] .portal-tab-ink{opacity:0}
+.portal-form h2{font-size:28px;letter-spacing:-.8px}
+.portal-muted{color:#66758d;font-size:13px;margin:6px 0 4px}
+.portal-form.swap{animation:pf-in .35s ease both}
+.pf-field{display:grid;gap:6px}
+.pf-field label{font-size:12px;font-weight:800;color:#33425c}
+.pf-pass{position:relative}
+.pf-pass input{padding-right:84px}
+.pf-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#eef3fa;color:#0a4dff;font:800 11px Plus Jakarta Sans,system-ui,sans-serif;padding:7px 10px;border-radius:9px;cursor:pointer}
+.pf-meter{height:5px;border-radius:9px;background:#edf2f8;overflow:hidden;margin-top:4px}
+.pf-meter span{display:block;height:100%;width:0;border-radius:9px;background:#4a00ff;transition:width .3s,background .3s}
+.pf-meter span[data-level="2"]{background:#f59e0b}.pf-meter span[data-level="3"]{background:#22c55e}.pf-meter span[data-level="4"]{background:#16a34a}
+.pf-error{color:#c4161f;font-size:12px;min-height:0;margin:0}
+.pf-ok{color:#126b37;font-size:12px;margin:0}
+.pf-error:empty,.pf-ok:empty{display:none}
+.btn-wide{width:100%}
+.portal-form .btn-primary{position:relative;overflow:hidden}
+.portal-form .btn-primary.loading{pointer-events:none;opacity:.85}
+.portal-form .btn-primary.loading span{opacity:0}
+.portal-form .btn-primary.loading:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:pf-spin .7s linear infinite}
+.pf-links{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700}
+.pf-links a{color:#0a4dff}
+.portal-session{display:grid;gap:12px}
+.portal-session h2{font-size:30px}
+.portal-foot{margin-top:18px;padding-top:16px;border-top:1px solid #e6edf6;font-size:12px;color:#66758d;text-align:center}
+.portal-foot a{color:#0a4dff;font-weight:800}
+.portal-card.shake{animation:pf-shake .45s ease}
+.portal-page .footer{padding:22px 0}
+@keyframes pf-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pf-spin{to{transform:rotate(360deg)}}
+@keyframes pf-shake{15%{transform:translateX(-9px)}35%{transform:translateX(8px)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+@media(max-width:900px){.portal-grid{grid-template-columns:1fr;gap:36px}.portal{padding:44px 0 60px}}
+@media(max-width:600px){.portal-perks{grid-template-columns:1fr}.portal-card{padding:22px;border-radius:22px}.portal-copy h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.portal *,.portal-card{animation:none !important;transition:none !important}}
+
+/* Correção: no CSS original ".menu a{padding:8px 0}" anulava o padding de .nav-cta */
+.menu a.nav-cta{padding:12px 18px}
+
+/* ===== Pormenores visuais (correções sem mudar o design) ===== */
+/* Caixa de consentimento: o checkbox herdava width:100% dos campos do formulário */
+.check-agree input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;padding:0;margin-top:1px;accent-color:#0a4dff;cursor:pointer}
+.check-agree{font-size:12px;cursor:pointer;align-items:flex-start}
+/* Campo de ficheiro do comprovativo com botão estilizado */
+.file-input{cursor:pointer;color:#5d6b84}
+.file-input::file-selector-button{margin-right:12px;padding:9px 14px;border:0;border-radius:10px;background:#04146b;color:#fff;font:700 12px Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer;transition:background .2s}
+.file-input:hover::file-selector-button{background:#0a4dff}
+/* Lista de módulos do curso: número, título e seta alinhados */
+.module{align-items:center;gap:14px}
+.module strong{flex:1;text-align:left}
+.module span:first-child{min-width:22px}
+/* Caixa "Importante" em Modalidades */
+@media(max-width:600px){.note-box{flex-direction:column;gap:8px}}
+/* Passos da inscrição sem cortar texto em ecrãs pequenos */
+@media(max-width:600px){
+  .journey{flex-wrap:wrap;justify-content:center;gap:8px 6px;overflow:visible}
+  .journey-line{display:none}
+  .journey-item{padding:6px 10px 6px 6px;border-radius:99px;background:#fff;border:1px solid #e4ebf4}
+  .journey-item span{width:24px;height:24px;font-size:11px}
+}
+/* Números do topo: três colunas alinhadas no telemóvel */
+@media(max-width:600px){
+  .hero-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:11px}
+  .hero-meta strong{font-size:19px}
+}
+/* Cartões flutuantes da foto: não tapar o rosto no telemóvel */
+@media(max-width:600px){
+  .float-two{top:auto;right:10px;bottom:84px;padding:9px 12px;border-radius:14px}
+  .float-two b{font-size:15px}
+  .float-one{left:10px;bottom:14px;padding:9px 12px;border-radius:14px}
+  .float-one b{font-size:15px}
+  .float-card small{font-size:11px}
+}
+/* Botão do WhatsApp menos intrusivo em cima dos formulários no telemóvel */
+@media(max-width:600px){.wa-float{transform:scale(.88);transform-origin:bottom right}}
+/* Imagens não deformam e carregam suave */
+img{max-width:100%;height:auto}
+/* Menu: página atual destacada */
+.menu a[aria-current="page"]:not(.nav-login){color:#0a4dff}
+.menu a[aria-current="page"]:not(.nav-login):after{width:100%}
+@media(min-width:901px) and (max-width:1120px){.menu{gap:16px}.menu a{font-size:13px}.nav-login{padding:9px 12px!important}.menu a.nav-cta{padding:11px 14px}}
+.lead-note-link{display:inline-block;margin-top:6px;font-weight:800;color:#0a2a9c;text-decoration:underline;text-underline-offset:3px}
+.lead-note-link:hover{color:#c4161f}
+
+
+/* ===== AFA · tema da capa: página de login ===== */
+.portal{background:var(--hero-art) right bottom/cover no-repeat,linear-gradient(135deg,#020a3d 0%,#0a2a9c 55%,#0f3fa0 100%)}
+
+/* Modo integrado (aberto dentro do software em /app/): sem cabeçalho nem rodapé do site */
+html.is-embedded .topbar, html.is-embedded .nav, html.is-embedded .footer, html.is-embedded .wa-float { display: none !important; }
+html.is-embedded body { background: #f7faff; }
