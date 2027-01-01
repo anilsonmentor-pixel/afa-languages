@@ -5,7 +5,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../app/config.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
 // Destino depois de entrar: por omissão o painel; o Club (e outras áreas do site) pedem ?next=club/
@@ -100,6 +100,38 @@ pass.addEventListener('input', () => {
   bar.style.width = `${(s / 4) * 100}%`;
   bar.dataset.level = String(s);
 });
+
+
+const oauthButtons = [...document.querySelectorAll('[data-oauth]')];
+oauthButtons.forEach((button) => button.addEventListener('click', async () => {
+  errEl.textContent = '';
+  okEl.textContent = '';
+  oauthButtons.forEach((b) => { b.disabled = true; });
+  try {
+    const callback = new URL(location.href);
+    callback.searchParams.set('oauth', '1');
+    callback.searchParams.delete('saiu');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: button.dataset.oauth,
+      options: { redirectTo: callback.toString() },
+    });
+    if (error) throw error;
+  } catch (e) {
+    errEl.textContent = friendly(e);
+    shake();
+    oauthButtons.forEach((b) => { b.disabled = false; });
+  }
+}));
+
+// O Supabase troca o código PKCE por uma sessão ao regressar do fornecedor.
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session && new URLSearchParams(location.search).get('oauth') === '1') {
+    okEl.textContent = 'Autenticação concluída. A abrir a plataforma…';
+    location.assign(APP_URL);
+  }
+});
+const oauthError = new URLSearchParams(location.search).get('error_description');
+if (oauthError) errEl.textContent = friendly({ message: oauthError });
 
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
