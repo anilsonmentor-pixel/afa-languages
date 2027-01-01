@@ -1,6 +1,9 @@
 name: Extrair ZIP AFA
 on:
   workflow_dispatch:
+  push:
+    branches: [workflow/extrair-zip-afa]
+    paths: ['.github/workflows/extrair-afa.yml']
 permissions:
   contents: read
 jobs:
