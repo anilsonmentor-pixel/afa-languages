@@ -14,7 +14,6 @@ import { settingsPage } from './settings.js';
 import { proofPage, communityPage, commsPage, libraryPage, exportPage, openProof } from './extras.js';
 import { LOGIN_URL } from '../config.js';
 import { AREAS, areasPage, areaFrame } from './areas.js';
-import { BUSINESS_ROUTES } from './business.js';
 import { SITE_ROUTES } from './site.js';
 import { CLUB_ROUTES } from './club-admin.js';
 
@@ -449,7 +448,6 @@ export const ROUTES = [
   { path: 'areas', icon: 'grid', title: 'Todas as áreas', roles: ['admin', 'teacher', 'student'], render: areasPage, group: 'Áreas da Academia' },
   ...SITE_ROUTES,
   ...CLUB_ROUTES,
-  ...BUSINESS_ROUTES,
   ...AREAS.map((a) => ({ path: a.path, icon: a.icon, title: a.title, roles: a.roles, render: areaFrame(a), group: 'Áreas da Academia', frame: true })),
 ];
 
