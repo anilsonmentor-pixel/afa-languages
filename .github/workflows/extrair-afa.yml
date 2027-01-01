@@ -5,14 +5,14 @@ on:
     branches: [workflow/extrair-zip-afa]
     paths: ['.github/workflows/extrair-afa.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Extrair e verificar ZIP em pasta isolada
         run: |
           python3 - <<'PY'
@@ -40,3 +40,14 @@ jobs:
           path: afa-extraido/
           retention-days: 7
           if-no-files-found: error
+      - name: Preparar ramo isolado para publicacao
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan afa-site-extraido
+          git rm -rf --ignore-unmatch .
+          cp -a afa-extraido/. .
+          rm -rf afa-extraido
+          git add -A
+          git commit -m "Preparar site AFA extraido para deployment"
+          git push origin HEAD:refs/heads/afa-site-extraido
