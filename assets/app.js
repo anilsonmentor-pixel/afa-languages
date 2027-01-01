@@ -1,13 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const observer = new IntersectionObserver(entries => {
+  const canObserve = 'IntersectionObserver' in window;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const observer = canObserve && !reducedMotion ? new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('show');
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.10 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }, { threshold: 0.10 }) : null;
+  document.querySelectorAll('.reveal').forEach(el => {
+    if (observer) observer.observe(el);
+    else el.classList.add('show');
+  });
 
   const mobileBtn = document.querySelector('.mobile');
   const menu = document.querySelector('.menu');
@@ -29,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const counters = document.querySelectorAll('[data-count]');
-  const countObs = new IntersectionObserver(entries => {
+  const countObs = canObserve && !reducedMotion ? new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting || entry.target.dataset.done) return;
       entry.target.dataset.done = '1';
@@ -43,8 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 28);
       countObs.unobserve(entry.target);
     });
+  }) : null;
+  counters.forEach(c => {
+    if (countObs) countObs.observe(c);
+    else if (c.dataset.count) c.textContent = c.dataset.count + '+';
   });
-  counters.forEach(c => countObs.observe(c));
 
   const enrollment = document.getElementById('enrollForm');
   if (enrollment) {
@@ -53,7 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const course = params.get('curso');
     const courseSelect = document.getElementById('curso');
     const select = document.getElementById('modalidade');
-    if (course && courseSelect) { courseSelect.value = course; }
+    if (course && courseSelect && Array.from(courseSelect.options).some(option => option.value === course)) {
+      courseSelect.value = course;
+    }
     if (modality && select) {
       const map = {
         'presencial': 'Presencial',
