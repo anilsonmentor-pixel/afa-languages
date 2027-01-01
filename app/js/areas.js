@@ -37,28 +37,7 @@ export const AREAS = [
     roles: ['admin'],
     secondary: true,
   },
-  {
-    path: 'd2r',
-    icon: 'rocket',
-    title: 'Dreams2Reality',
-    url: '../d2r/',
-    badge: 'Disponível',
-    text: 'Comunidade de empreendedores: conversas por canais, eventos online com sala de vídeo e painel pessoal.',
-    points: ['Conversas em tempo real', 'Sala de eventos online', 'Notificações e painel interativo'],
-    roles: ['admin', 'teacher', 'student'],
-    note: 'O Dreams2Reality tem contas próprias: na primeira vez, crie ou inicie sessão na comunidade.',
-  },
-  {
-    path: 'connect',
-    icon: 'link',
-    title: 'AFA Connect',
-    url: '../connect/',
-    badge: 'Em preparação',
-    soon: true,
-    text: 'Ponte entre jovens com sonhos, empreendedores e investidores, com alcance e sala de reuniões.',
-    points: ['Protótipo móvel criado', 'Backend e campanhas em preparação'],
-    roles: ['admin', 'teacher', 'student'],
-  },
+
 ];
 
 export const areasFor = (role) => AREAS.filter((a) => a.roles.includes(role));
