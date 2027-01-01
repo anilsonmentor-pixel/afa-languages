@@ -1,0 +1,195 @@
+name: AFA Languages — auditoria e integração segura de ZIPs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.zip"
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: "Caminho do ZIP final. Deixa vazio se existir apenas um ZIP."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: afa-zip-import
+  cancel-in-progress: false
+
+jobs:
+  audit-extract-import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter repositório
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Reunir, extrair e comparar todos os ZIPs
+        id: audit
+        env:
+          SELECTED_ARCHIVE: ${{ inputs.archive }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          archives = sorted(p for p in pathlib.Path(".").rglob("*.zip")
+                            if ".git" not in p.parts and "node_modules" not in p.parts)
+          if not archives:
+              raise SystemExit("Nenhum ZIP encontrado no repositório.")
+          selected_input = os.environ.get("SELECTED_ARCHIVE", "").strip()
+          inventories = {}
+          stage = pathlib.Path("/tmp/afa-zip-audit")
+          stage.mkdir(parents=True, exist_ok=True)
+          max_total = 500 * 1024 * 1024
+          for archive in archives:
+              key = archive.as_posix()
+              destination = stage / hashlib.sha256(key.encode()).hexdigest()[:12]
+              destination.mkdir(parents=True, exist_ok=True)
+              inventory = {}
+              root = destination.resolve()
+              with zipfile.ZipFile(archive) as z:
+                  infos = z.infolist()
+                  if len(infos) > 15000:
+                      raise SystemExit(f"{key}: demasiados ficheiros.")
+                  if sum(i.file_size for i in infos) > max_total:
+                      raise SystemExit(f"{key}: conteúdo descompactado excede 500 MB.")
+                  for info in infos:
+                      p = pathlib.PurePosixPath(info.filename)
+                      if p.is_absolute() or ".." in p.parts:
+                          raise SystemExit(f"{key}: caminho inseguro: {info.filename}")
+                      if info.is_dir():
+                          continue
+                      if (info.external_attr >> 16) & 0o170000 == 0o120000:
+                          raise SystemExit(f"{key}: link simbólico não permitido: {info.filename}")
+                      data = z.read(info)
+                      inventory[info.filename] = hashlib.sha256(data).hexdigest()
+                      target = (destination / info.filename).resolve()
+                      if target != root and root not in target.parents:
+                          raise SystemExit(f"{key}: extração fora da pasta: {info.filename}")
+                  z.extractall(destination)
+              inventories[key] = {"hashes": inventory, "stage": str(destination)}
+          conflicts = []
+          names = list(inventories)
+          for i, left in enumerate(names):
+              for right in names[i+1:]:
+                  for path in sorted(set(inventories[left]["hashes"]) & set(inventories[right]["hashes"])):
+                      if inventories[left]["hashes"][path] != inventories[right]["hashes"][path]:
+                          conflicts.append({"path":path,"zip_a":left,"zip_b":right})
+          print("ZIPs reunidos e extraídos em pastas isoladas:")
+          for name, data in inventories.items():
+              print(f"- {name}: {len(data['hashes'])} ficheiros")
+          print(f"Conflitos de conteúdo entre ZIPs: {len(conflicts)}")
+          for conflict in conflicts[:150]:
+              print("CONFLITO:", conflict)
+          if selected_input:
+              if selected_input not in inventories:
+                  raise SystemExit("ZIP selecionado não encontrado. Caminhos disponíveis: " + ", ".join(names))
+              selected = selected_input
+          elif len(names) == 1:
+              selected = names[0]
+          else:
+              raise SystemExit("Vários ZIPs foram extraídos e comparados. Executa manualmente e escolhe o ZIP final no campo archive.")
+          report = {"archives": inventories, "conflicts": conflicts, "selected": selected}
+          pathlib.Path("/tmp/afa-zip-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"selected={selected}\n")
+              out.write(f"stage={inventories[selected]['stage']}\n")
+              out.write(f"conflict_count={len(conflicts)}\n")
+          PY
+
+      - name: Integrar conteúdo do ZIP escolhido em staging
+        env:
+          STAGE: ${{ steps.audit.outputs.stage }}
+          ARCHIVE: ${{ steps.audit.outputs.selected }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, shutil
+          stage = pathlib.Path(os.environ["STAGE"])
+          repo = pathlib.Path(".").resolve()
+          files = [p for p in stage.rglob("*") if p.is_file()]
+          # Reconhece ZIPs que contêm a pasta site-afa ou que contêm directamente index.html.
+          if (stage / "site-afa" / "index.html").exists():
+              source = stage / "site-afa"
+              target = repo / "site-afa"
+          elif (stage / "index.html").exists():
+              source = stage
+              target = repo / "site-afa"
+          else:
+              candidates = [p.parent for p in stage.rglob("index.html")]
+              if len(candidates) == 1:
+                  source = candidates[0]
+                  target = repo / "site-afa"
+              else:
+                  raise SystemExit("Não foi possível identificar uma única raiz de website (index.html). Nenhum ficheiro do site foi alterado.")
+          protected = {".env", ".env.local", ".env.production"}
+          copied = 0
+          for src in source.rglob("*"):
+              if not src.is_file():
+                  continue
+              rel = src.relative_to(source)
+              if any(part in {".git", ".vercel", "node_modules", "__pycache__"} for part in rel.parts):
+                  continue
+              if src.name in protected or src.name.startswith(".env."):
+                  continue
+              dest = target / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, dest)
+              copied += 1
+          if copied == 0:
+              raise SystemExit("O ZIP escolhido não continha ficheiros integráveis.")
+          print(f"Ficheiros preparados para revisão: {copied}")
+          PY
+
+      - name: Validar estrutura e testes existentes
+        run: |
+          test -f site-afa/index.html
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("site-afa")
+          html_files = list(root.rglob("*.html"))
+          if not html_files:
+              raise SystemExit("Nenhum HTML encontrado em site-afa.")
+          missing = []
+          for page in html_files:
+              text = page.read_text(encoding="utf-8", errors="replace")
+              for ref in re.findall(r'(?:src|href)=["']([^"'#]+)', text):
+                  if ref.startswith(("http://", "https://", "mailto:", "tel:", "data:", "javascript:")):
+                      continue
+                  candidate = (page.parent / ref.split("?")[0]).resolve()
+                  if not candidate.exists() and not ref.startswith(("/", "#")):
+                      missing.append(f"{page}: {ref}")
+          if missing:
+              print("Referências locais potencialmente ausentes:")
+              for item in missing[:100]: print(item)
+          print(f"HTML encontrados: {len(html_files)}")
+          PY
+          python -m pip install -e ".[dev]"
+          pytest -q
+
+      - name: Criar branch, commit e Pull Request para revisão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.audit.outputs.selected }}
+          CONFLICTS: ${{ steps.audit.outputs.conflict_count }}
+        run: |
+          BRANCH="automation/afa-zip-import-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add site-afa
+          if git diff --cached --quiet; then
+            echo "O ZIP não introduziu alterações."
+            exit 1
+          fi
+          git commit -m "Import audited AFA website ZIP: ${ARCHIVE}"
+          git push origin "$BRANCH"
+          gh pr create --draft --base main --head "$BRANCH" \
+            --title "AFA Languages: importar ZIP auditado" \
+            --body "ZIP selecionado: ${ARCHIVE}. Todos os ZIPs do repositório foram reunidos, extraídos em staging isolado e comparados por SHA-256. Conflitos encontrados entre ZIPs: ${CONFLICTS}. O conteúdo foi preparado em site-afa e validado; esta PR em rascunho permite inspeccionar o preview e rever os ficheiros antes de integrar. Nenhuma publicação automática, migração ou alteração de dados Supabase é executada. Os ZIPs originais e os restantes ficheiros do repositório são preservados."
