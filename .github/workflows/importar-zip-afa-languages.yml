@@ -159,7 +159,7 @@ jobs:
           missing = []
           for page in html_files:
               text = page.read_text(encoding="utf-8", errors="replace")
-              for ref in re.findall(r'(?:src|href)=["']([^"'#]+)', text):
+              for ref in re.findall(r"""(?:src|href)=[\"']([^\"'#]+)""", text):
                   if ref.startswith(("http://", "https://", "mailto:", "tel:", "data:", "javascript:")):
                       continue
                   candidate = (page.parent / ref.split("?")[0]).resolve()
