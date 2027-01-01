@@ -1,0 +1,39 @@
+name: Extrair ZIP AFA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extrair e verificar ZIP em pasta isolada
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil
+          archive = pathlib.Path("AFA-Languages-site.zip")
+          dest = pathlib.Path("afa-extraido")
+          dest.mkdir(exist_ok=False)
+          with zipfile.ZipFile(archive) as z:
+              total = 0
+              for item in z.infolist():
+                  p = pathlib.PurePosixPath(item.filename.replace("\\", "/"))
+                  if p.is_absolute() or ".." in p.parts or not p.parts or ":" in p.parts[0]:
+                      raise ValueError("Caminho inválido no ZIP")
+                  if (item.external_attr >> 16) & 0o170000 == 0o120000:
+                      raise ValueError("Link simbólico não permitido")
+                  total += item.file_size
+                  if total > 500_000_000:
+                      raise ValueError("ZIP demasiado grande")
+              z.extractall(dest)
+          print("Extração concluída:", sum(1 for p in dest.rglob("*") if p.is_file()), "ficheiros")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: afa-site-extraido
+          path: afa-extraido/
+          retention-days: 7
+          if-no-files-found: error
